@@ -392,6 +392,47 @@
   .ht-ideas .go { font-size: 13px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
   .ht-dice { grid-column: 1 / -1; min-height: 56px; flex-direction: row; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 14px; padding: 0 16px; }
 
+  /* PREMIÈRE CONNEXION */
+  .onb { position: fixed; inset: 0; z-index: 450; background: var(--bg); display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .onb[hidden] { display: none; }
+  .onb-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0; max-width: 480px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+  .onb-back, .onb-skip { height: 44px; min-width: 44px; border: 0; background: none; color: var(--muted); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; }
+  .onb-back[disabled] { visibility: hidden; }
+  .onb-skip[hidden] { visibility: hidden; display: inline-flex; }
+  .onb-dots { display: flex; gap: 6px; }
+  .onb-dots span { width: 8px; height: 8px; border-radius: 4px; background: var(--soft); transition: width .25s, background .25s; }
+  .onb-dots span.on { width: 22px; background: var(--accent); }
+  .onb-viewport { flex: 1; overflow: hidden; max-width: 480px; width: 100%; margin: 0 auto; }
+  .onb-track { display: flex; height: 100%; transition: transform .35s cubic-bezier(.4,0,.2,1); }
+  .onb-slide { flex: 0 0 100%; box-sizing: border-box; padding: 18px 24px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; overflow-y: auto; }
+  .onb-hero { width: 128px; height: 128px; border-radius: 40px; background: var(--lime); color: var(--ink); display: flex; align-items: center; justify-content: center; margin-bottom: 26px; }
+  .onb-hero-dark { background: var(--accent); color: var(--lime); }
+  .onb-title { font-family: var(--serif); font-size: 30px; font-weight: 700; line-height: 1.15; margin-bottom: 12px; }
+  .onb-text { font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 340px; }
+  .onb-text b { color: var(--ink); }
+  .onb-tip { margin-top: 14px; font-size: 13px; color: var(--accent-dark); background: #E4F1DA; border-radius: 14px; padding: 10px 14px; }
+  .onb-trio { display: flex; gap: 12px; margin-top: 26px; }
+  .onb-trio span { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+  .onb-trio i { width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-style: normal; }
+  .onb-demo { width: 100%; max-width: 320px; background: var(--surface); border-radius: var(--r-md); padding: 6px 14px; margin-bottom: 26px; box-shadow: 0 12px 30px rgba(30,42,34,.08); text-align: left; }
+  .onb-row { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); }
+  .onb-row:first-child { border-top: 0; }
+  .onb-row.done .onb-n { text-decoration: line-through; color: var(--muted); }
+  .onb-n { flex: 1; font-size: 15px; font-weight: 600; }
+  .onb-n.muted { color: var(--muted); font-weight: 500; font-style: italic; }
+  .onb-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #B9C3BB; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: #fff; flex-shrink: 0; }
+  .onb-check.on { background: var(--accent); border-color: var(--accent); }
+  .onb-pill { height: 30px; padding: 0 12px; border-radius: 15px; background: #E4F1DA; color: var(--accent-dark); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; }
+  .onb-pill.out { background: var(--warn-bg); color: var(--warn); }
+  .onb-day { width: 38px; font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+  .onb-flow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 11px; color: var(--muted); padding: 10px 0 8px; border-top: 1px solid var(--line); }
+  .onb-flow span { background: var(--bg); border-radius: 10px; padding: 3px 8px; font-weight: 700; color: var(--ink); }
+  .onb-form { width: 100%; max-width: 320px; margin-top: 18px; }
+  .onb-form .text-field { text-align: center; font-size: 18px; font-weight: 700; height: 56px; }
+  .onb-bottom { padding: 12px 24px 20px; max-width: 480px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+  .onb-bottom .btn-full { margin-top: 0; height: 56px; border-radius: 28px; font-size: 16px; }
+  @media (max-height: 680px) { .onb-hero { width: 96px; height: 96px; margin-bottom: 16px; } .onb-demo { margin-bottom: 16px; } .onb-title { font-size: 26px; } }
+
   /* MODE FAMILLE */
   body.famille .nav-wrap { display: none; }
   body.famille { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
@@ -569,6 +610,13 @@
     </div>
   </div>
   <div class="section">
+    <div class="h2">Présentation</div>
+    <div class="card">
+      <p class="p-muted">Revoir comment marche l'appli, étape par étape.</p>
+      <button class="btn-full ghost" type="button" id="onbReplay">Revoir la présentation</button>
+    </div>
+  </div>
+  <div class="section">
     <div class="h2">Retrouver ma liste</div>
     <div class="card">
       <p class="p-muted">Nouveau téléphone ou liste vide ? Tape le code de ta liste habituelle pour la retrouver ici.</p>
@@ -730,6 +778,77 @@
   </form>
 </div>
 
+<!-- PREMIÈRE CONNEXION -->
+<div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+  <div class="onb-top">
+    <button class="onb-back" type="button" id="onbBack" aria-label="Étape précédente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <div class="onb-dots" id="onbDots" aria-hidden="true"></div>
+    <button class="onb-skip" type="button" id="onbSkip">Passer</button>
+  </div>
+  <div class="onb-viewport" id="onbViewport">
+    <div class="onb-track" id="onbTrack">
+
+      <section class="onb-slide">
+        <div class="onb-hero onb-hero-dark"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h14l-1.5 9a2 2 0 0 1-2 1.7h-7A2 2 0 0 1 6.5 19z"/><path d="M3.5 10h17M8 10l3-6M16 10l-3-6M10 14v3M14 14v3"/></svg></div>
+        <h2 class="onb-title" id="onbTitle">Bienvenue&nbsp;!</h2>
+        <p class="onb-text">Courses &amp; Dîners organise <b>les courses</b>, <b>les placards</b> et <b>les repas</b> de la maison, au même endroit.</p>
+        <div class="onb-trio">
+          <span><i style="background:var(--lime)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></i>Courses</span>
+          <span><i style="background:var(--warn-bg);color:var(--warn)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v3H8zM7 6h10a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a1 1 0 0 1 1-1zM6 11h12"/></svg></i>Placards</span>
+          <span><i style="background:#F6E6C8"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg></i>Dîners</span>
+        </div>
+      </section>
+
+      <section class="onb-slide">
+        <div class="onb-demo">
+          <div class="onb-row"><span class="onb-check"></span><span class="onb-n">Lait demi-écrémé</span><span class="avatar av-26" style="background:#DCEFCF">M</span></div>
+          <div class="onb-row"><span class="onb-check"></span><span class="onb-n">Œufs</span><span class="avatar av-26" style="background:#DCE6F5">L</span></div>
+          <div class="onb-row done"><span class="onb-check on">✓</span><span class="onb-n">Baguette</span><span class="avatar av-26" style="background:#F6E6C8">P</span></div>
+        </div>
+        <h2 class="onb-title">Une liste partagée</h2>
+        <p class="onb-text">Ajoute ce qui manque. Ta famille peut aussi le faire grâce à <b>ton lien de partage</b>, sans rien installer. Chacun a sa pastille, et tout se met à jour en direct.</p>
+        <p class="onb-tip">Pour inviter : onglet <b>Courses</b> → bouton <b>+</b> en haut à droite.</p>
+      </section>
+
+      <section class="onb-slide">
+        <div class="onb-demo">
+          <div class="onb-row"><span class="onb-n">Riz</span><span class="onb-pill">En stock</span></div>
+          <div class="onb-row"><span class="onb-n">Beurre</span><span class="onb-pill out">Épuisé</span></div>
+          <div class="onb-flow"><span>Épuisé</span>→<span>dans la liste</span>→<span>coché au magasin</span>→<span>en stock</span></div>
+        </div>
+        <h2 class="onb-title">Les placards</h2>
+        <p class="onb-text">Note ce que tu as au frigo, au placard, au congélateur… Quand un produit est <b>épuisé</b>, un tap et il part dans la liste. Quand tu le <b>coches au magasin</b>, il revient en stock tout seul.</p>
+      </section>
+
+      <section class="onb-slide">
+        <div class="onb-demo">
+          <div class="onb-row"><span class="onb-day">Lun</span><span class="onb-n">Lasagnes</span></div>
+          <div class="onb-row"><span class="onb-day">Mar</span><span class="onb-n">Hachis parmentier</span></div>
+          <div class="onb-row"><span class="onb-day">Mer</span><span class="onb-n muted">Pas d'idée ? Tirage au sort</span></div>
+        </div>
+        <h2 class="onb-title">Les dîners de la semaine</h2>
+        <p class="onb-text">Prévois tes repas du soir et envoie les ingrédients dans la liste en un tap. Pas d'idée ? <b>Tire au sort</b> parmi plus de 150 plats, ou regarde les <b>envies proposées</b> par ta famille.</p>
+      </section>
+
+      <section class="onb-slide">
+        <div class="onb-hero">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        </div>
+        <h2 class="onb-title">Comment tu t'appelles&nbsp;?</h2>
+        <p class="onb-text">Ton prénom s'affiche sur l'accueil et sur ta liste partagée.</p>
+        <form id="onbForm" autocomplete="off" class="onb-form">
+          <label class="sr" for="onbName">Ton prénom</label>
+          <input class="text-field" id="onbName" type="text" placeholder="Ton prénom" maxlength="30" enterkeyhint="done" autocapitalize="words">
+        </form>
+      </section>
+
+    </div>
+  </div>
+  <div class="onb-bottom">
+    <button class="btn-full" type="button" id="onbNext">Suivant</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -764,6 +883,7 @@ const RAYONS = [
 // ÉTAT
 // ============================================================
 let local = { userName: 'Maman', listCode: '', familyName: '' };
+let FIRST_RUN = false; // aucune donnée sur ce téléphone avant ce lancement
 
 const urlParams = new URLSearchParams(window.location.search);
 const FAMILLE_CODE = (urlParams.get('liste') || '').trim().toUpperCase() || null;
@@ -788,6 +908,7 @@ function saveLocal() { try { localStorage.setItem('budgetCourses_v2', JSON.strin
 function loadLocal() {
   try {
     const raw = localStorage.getItem('budgetCourses_v2');
+    FIRST_RUN = !raw;
     if (raw) local = { ...local, ...JSON.parse(raw) };
     // L'adresse ?moi=CODE fait foi : c'est le lien complet de la propriétaire
     if (!IS_FAMILLE && MOI.length >= 4 && local.listCode !== MOI) { local.listCode = MOI; local.ownerSeen = true; delete local.seenIds; saveLocal(); }
@@ -1989,6 +2110,53 @@ function useExistingCode() {
 }
 
 // ============================================================
+// PREMIÈRE CONNEXION : présentation + prénom
+// ============================================================
+const ONB_N = 5;
+let onbStep = 0;
+function openOnboarding() {
+  const dots = $('onbDots'); dots.innerHTML = Array.from({ length: ONB_N }, () => '<span></span>').join('');
+  const n = local.userName;
+  $('onbName').value = n && !(n === 'Maman' && !local.onboarded) ? n : '';
+  $('onb').hidden = false; document.body.style.overflow = 'hidden';
+  onbGo(0, true);
+}
+function onbGo(i, instant) {
+  onbStep = Math.max(0, Math.min(ONB_N - 1, i));
+  const tr = $('onbTrack');
+  if (instant) { tr.style.transition = 'none'; requestAnimationFrame(() => tr.style.transition = ''); }
+  tr.style.transform = `translateX(-${onbStep * 100}%)`;
+  [...$('onbDots').children].forEach((d, k) => d.classList.toggle('on', k === onbStep));
+  $('onbBack').disabled = onbStep === 0;
+  $('onbSkip').hidden = onbStep === ONB_N - 1;
+  const last = onbStep === ONB_N - 1;
+  $('onbNext').textContent = last ? "C'est parti" : 'Suivant';
+  // les étapes cachées ne doivent pas recevoir le focus
+  document.querySelectorAll('.onb-slide').forEach((sl, k) => sl.toggleAttribute('inert', k !== onbStep));
+  if (last) setTimeout(() => { if (!$('onbName').value) $('onbName').focus(); }, 380);
+}
+function onbFinish() {
+  const name = $('onbName').value.trim().slice(0, 30);
+  if (!name) { toast('Écris ton prénom'); $('onbName').focus(); return; }
+  local.userName = name; local.onboarded = true; saveLocal();
+  $('onb').hidden = true; document.body.style.overflow = '';
+  $('onbName').blur();
+  renderAll(); ownerAddressSetup();
+  toast(`Bienvenue ${name} !`);
+}
+$('onbForm').addEventListener('submit', (ev) => { ev.preventDefault(); onbFinish(); });
+(function onbSwipe() {
+  let x0 = null, y0 = null;
+  const vp = $('onbViewport');
+  vp.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  vp.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) onbGo(onbStep + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+
+// ============================================================
 // NAVIGATION & FEUILLES
 // ============================================================
 function showTab(name) {
@@ -2101,6 +2269,10 @@ document.addEventListener('click', (ev) => {
   if (t.id === 'copyShare') return copyShare();
   if (t.id === 'saveSettings') return saveSettings();
   if (t.id === 'restoreBtn') return useExistingCode();
+  if (t.id === 'onbNext') return onbStep === ONB_N - 1 ? onbFinish() : onbGo(onbStep + 1);
+  if (t.id === 'onbBack') return onbGo(onbStep - 1);
+  if (t.id === 'onbSkip') return onbGo(ONB_N - 1);
+  if (t.id === 'onbReplay') return openOnboarding();
 });
 document.addEventListener('submit', async (ev) => {
   if (ev.target.id !== 'ideaForm') return;
@@ -2178,6 +2350,9 @@ async function init() {
     showTab('list');
     if (!local.familyName) setTimeout(openNameSheet, 400);
   } else {
+    var newOwner = FIRST_RUN && !MOI;   // vrai nouveau téléphone, pas un lien ?moi= vers une liste existante
+    // présentation : due sur un nouveau téléphone, et tant qu'elle n'est pas terminée
+    if (local.onboarded === undefined) { local.onboarded = !newOwner; saveLocal(); }
     if (!local.ownerSeen) { local.ownerSeen = true; saveLocal(); }
     ownerAddressSetup();
     showTab('home');
@@ -2190,6 +2365,7 @@ async function init() {
   if (IS_FAMILLE) renderMenus();
   renderAll();
   $('loading').style.display = 'none';
+  if (!IS_FAMILLE && !local.onboarded) openOnboarding();
 }
 init();
 </script>
