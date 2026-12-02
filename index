@@ -602,11 +602,18 @@
     </div>
   </div>
   <div class="section">
-    <div class="h2">Code de la liste</div>
+    <div class="h2">Faire découvrir l'appli</div>
     <div class="card">
-      <p class="p-muted">Ce code identifie ta liste. Partage le lien pour que la famille puisse ajouter des articles.</p>
+      <p class="p-muted">Une amie ou une collègue veut l'appli ? Envoie-lui ce lien : elle aura <b>sa propre liste</b>, sans voir la tienne.</p>
+      <button class="btn-full" type="button" id="inviteFriend">Envoyer l'appli à quelqu'un</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="h2">Ma famille</div>
+    <div class="card">
+      <p class="p-muted">Ce code donne accès à <b>ta</b> liste. Ne le partage qu'avec ta famille, avec le bouton ci-dessous, pour qu'elle puisse ajouter des articles.</p>
       <div class="code" id="myCode">—</div>
-      <button class="btn-full ghost" type="button" id="shareBtn2">Partager le lien</button>
+      <button class="btn-full ghost" type="button" id="shareBtn2">Partager avec ma famille</button>
     </div>
   </div>
   <div class="section">
@@ -2197,6 +2204,23 @@ async function copyShare() {
   toast('Lien copié'); closeSheet('shareSheet');
 }
 
+// Lien « découverte » : l'adresse simple, qui crée une nouvelle liste chez la personne
+async function shareAppLink() {
+  const url = location.origin + location.pathname;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Courses & Dîners', text: "Je t'envoie l'appli que j'utilise pour les courses et les repas. Tu auras ta propre liste :", url });
+      return;
+    } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  toast("Lien de l'appli copié");
+}
+
 // ============================================================
 // ÉVÉNEMENTS
 // ============================================================
@@ -2269,6 +2293,7 @@ document.addEventListener('click', (ev) => {
   if (t.id === 'copyShare') return copyShare();
   if (t.id === 'saveSettings') return saveSettings();
   if (t.id === 'restoreBtn') return useExistingCode();
+  if (t.id === 'inviteFriend') return shareAppLink();
   if (t.id === 'onbNext') return onbStep === ONB_N - 1 ? onbFinish() : onbGo(onbStep + 1);
   if (t.id === 'onbBack') return onbGo(onbStep - 1);
   if (t.id === 'onbSkip') return onbGo(ONB_N - 1);
