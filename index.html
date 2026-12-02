@@ -629,7 +629,7 @@
     <div class="card">
       <p class="p-muted">Nouveau téléphone ou liste vide ? Tape le code de ta liste habituelle pour la retrouver ici.</p>
       <label class="sr" for="restoreCode">Code de ta liste</label>
-      <input class="text-field" id="restoreCode" type="text" placeholder="Ex : RYUAAH" maxlength="10" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.1em">
+      <input class="text-field" id="restoreCode" type="text" placeholder="Ex : RYUAAH" maxlength="20" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.1em">
       <button class="btn-full ghost" type="button" id="restoreBtn">Utiliser ce code</button>
     </div>
   </div>
@@ -894,10 +894,10 @@ let local = { userName: 'Maman', listCode: '', familyName: '' };
 let FIRST_RUN = false; // aucune donnée sur ce téléphone avant ce lancement
 
 const urlParams = new URLSearchParams(window.location.search);
-const FAMILLE_CODE = (urlParams.get('liste') || '').trim().toUpperCase() || null;
+const FAMILLE_CODE = (urlParams.get('liste') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20) || null;
 const IS_FAMILLE = !!FAMILLE_CODE;
 const OWNER = (urlParams.get('de') || '').trim().slice(0, 30);
-const MOI = (urlParams.get('moi') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+const MOI = (urlParams.get('moi') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
 
 
 let shoppingItems = [];
@@ -922,7 +922,7 @@ function loadLocal() {
     if (!IS_FAMILLE && MOI.length >= 4 && local.listCode !== MOI) { local.listCode = MOI; local.ownerSeen = true; delete local.seenIds; saveLocal(); }
   } catch (e) {}
   if (!local.listCode) {
-    local.listCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+    local.listCode = newListCode();
     saveLocal();
   }
 }
@@ -932,6 +932,37 @@ function loadLocal() {
 // ============================================================
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/œ/g, 'oe'); }
+// Code de liste : 12 caractères aléatoires (impossible à deviner), sans 0/O ni 1/I
+function newListCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const b = new Uint8Array(12);
+  (window.crypto || window.msCrypto).getRandomValues(b);
+  return Array.from(b, x => A[x % A.length]).join('');
+}
+
+// ============================================================
+// ACCÈS SÉCURISÉ : session anonyme + adhésion à la liste
+// Le téléphone reçoit une identité invisible ; la base ne montre
+// une liste qu'aux appareils qui ont ouvert son lien.
+// ============================================================
+async function ensureAccess(code) {
+  try {
+    let { data } = await sb.auth.getSession();
+    let session = data && data.session;
+    if (!session) {
+      const r = await sb.auth.signInAnonymously();
+      if (r.error) throw r.error;
+      session = r.data.session;
+    }
+    if (session && sb.realtime && sb.realtime.setAuth) sb.realtime.setAuth(session.access_token);
+    const j = await sb.rpc('join_list', { p_code: code });
+    if (j.error) throw j.error;
+    return j.data; // 'ok' | 'created' | 'unknown' | 'blocked'
+  } catch (e) {
+    console.warn('Accès sécurisé indisponible, mode simple', e);
+    return 'legacy';
+  }
+}
 function uid() { return Math.random().toString(36).slice(2, 10); }
 function initials(name) {
   const w = String(name || '?').trim().split(/\s+/).filter(Boolean);
@@ -2109,10 +2140,13 @@ function ownerAddressSetup() {
     if (location.search !== '?moi=' + local.listCode) history.replaceState(null, '', location.pathname + '?moi=' + encodeURIComponent(local.listCode));
   } catch (e) {}
 }
-function useExistingCode() {
+async function useExistingCode() {
   const v = ($('restoreCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (v.length < 4) { toast('Code trop court'); return; }
   if (v === local.listCode) { toast("C'est déjà ta liste"); return; }
+  const acc = await ensureAccess(v);
+  if (acc === 'unknown') { toast('Aucune liste avec ce code'); return; }
+  if (acc === 'blocked') { toast('Trop d\'essais, réessaie plus tard'); return; }
   if (!confirm(`Utiliser la liste ${v} sur ce téléphone ?`)) return;
   local.listCode = v; local.ownerSeen = true; delete local.seenIds; saveLocal();
   location.replace(location.pathname + '?moi=' + v);
@@ -2361,6 +2395,12 @@ function saveSettings() {
 // ============================================================
 // INIT
 // ============================================================
+function badLink() {
+  document.body.innerHTML = `<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;text-align:center;font-family:var(--sans);color:var(--ink);background:var(--bg)">
+    <div style="font-family:var(--serif);font-size:24px;font-weight:700">Ce lien ne marche pas</div>
+    <div style="color:var(--muted);font-size:15px;max-width:300px">La liste est introuvable. Demande à la personne de te renvoyer son lien depuis Réglages → « Partager avec ma famille ».</div>
+    <a href="${location.pathname}" style="margin-top:8px;color:var(--accent);font-weight:700">Créer ma propre liste</a></div>`;
+}
 async function init() {
   loadLocal();
   if (IS_FAMILLE) {
@@ -2383,6 +2423,15 @@ async function init() {
     if (!local.ownerSeen) { local.ownerSeen = true; saveLocal(); }
     ownerAddressSetup();
     showTab('home');
+  }
+  const acc = await ensureAccess(listCode());
+  if (acc === 'unknown' || acc === 'blocked') {
+    $('loading').style.display = 'none';
+    if (IS_FAMILLE) { badLink(); return; }
+    // ?moi= avec un code inconnu : on repart sur une liste neuve sur ce téléphone
+    toast('Ce code de liste est introuvable');
+    local.listCode = newListCode(); saveLocal(); ownerAddressSetup();
+    await ensureAccess(local.listCode);
   }
   await Promise.all([loadShoppingList(), loadMenus(), loadIdeas(), IS_FAMILLE ? null : pLoad()]);
   subscribeRealtime();
