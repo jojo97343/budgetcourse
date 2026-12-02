@@ -288,7 +288,8 @@
   .ideas-card:not(.open) { padding-bottom: 12px; }
   .ideas-count { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #F1DFC0; color: #7A5A1E; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
   .ideas-new { height: 24px; padding: 0 9px; border-radius: 12px; background: var(--warn); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; white-space: nowrap; }
-  .ideas-peek { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .ideas-peek { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 10px; padding: 0 4px; }
+  .ideas-card.open .idea-form { margin-bottom: 4px; }
   .ideas-body[hidden] { display: none; }
   .ideas-title { font-family: var(--serif); font-size: 17px; font-weight: 700; }
   .ideas-sub { font-size: 12px; color: var(--muted); }
@@ -1694,28 +1695,29 @@ function renderIdeas() {
       ${IS_FAMILLE ? '' : `<button class="idea-plan" type="button" data-plan="${esc(i.id)}">Planifier</button>`}
       ${canDeleteIdea(i) ? `<button class="icon-btn" type="button" data-del-idea="${esc(i.id)}" aria-label="Retirer ${esc(i.dish)}">${x}</button>` : ''}
     </div>`).join('');
+  const prevInp = $('ideaInput'); const keepVal = prevInp ? prevInp.value : ''; const hadFocus = prevInp && document.activeElement === prevInp;
   el.innerHTML = `<div class="ideas-card ${open ? 'open' : ''}">
     <button class="ideas-toggle" type="button" id="ideasToggle" aria-expanded="${open}" aria-controls="ideasBody">
       <span class="ideas-title">Idées de dîners</span>
       ${ideas.length ? `<span class="ideas-count">${ideas.length}</span>` : ''}
       ${fresh ? `<span class="ideas-new">${fresh} nouvelle${fresh > 1 ? 's' : ''}</span>` : ''}
-      <span class="ideas-sub">${open ? (IS_FAMILLE ? `${esc(OWNER || 'La cheffe')} choisit` : (fromFamily ? `${fromFamily} de la famille` : 'pour plus tard')) : (ideas.length ? 'Afficher' : (IS_FAMILLE ? 'Proposer' : 'Noter'))}</span>
+      <span class="ideas-sub">${open ? (IS_FAMILLE ? `${esc(OWNER || 'La cheffe')} choisit` : (fromFamily ? `${fromFamily} de la famille` : 'pour plus tard')) : (ideas.length ? 'Afficher' : '')}</span>
       ${chev}
     </button>
-    ${!open && ideas.length ? `<div class="ideas-peek">${esc(ideas.slice(-4).reverse().map(i => i.dish).join(' · '))}</div>` : ''}
-    <div class="ideas-body" id="ideasBody" ${open ? '' : 'hidden'}>
     <form class="idea-form" id="ideaForm" autocomplete="off">
       <label class="sr" for="ideaInput">${IS_FAMILLE ? 'Proposer un dîner' : 'Noter une idée de dîner'}</label>
       <input id="ideaInput" type="text" placeholder="${IS_FAMILLE ? 'Une envie ? Ex : raclette' : 'Une idée pour plus tard…'}" enterkeyhint="send" maxlength="60">
       <button class="pill-btn" type="submit">${IS_FAMILLE ? 'Proposer' : 'Noter'}</button></form>
+    ${!open && ideas.length ? `<div class="ideas-peek">${esc(ideas.slice(-4).reverse().map(i => i.dish).join(' · '))}</div>` : ''}
+    <div class="ideas-body" id="ideasBody" ${open ? '' : 'hidden'}>
     ${rows || `<div class="ideas-empty">${IS_FAMILLE ? "Aucune proposition pour l'instant." : 'Note ici les plats à faire un de ces jours, la famille peut aussi en proposer.'}</div>`}
     </div>
   </div>`;
+  const ni = $('ideaInput'); if (ni && keepVal) ni.value = keepVal; if (ni && hadFocus) ni.focus();
 }
 function toggleIdeas() {
   local.ideasOpen = !local.ideasOpen; saveLocal();
   renderIdeas();
-  if (local.ideasOpen) { const i = $('ideaInput'); if (i && !ideas.length) i.focus(); }
 }
 
 // Planifier une idée : choisir le soir, puis compléter le repas
